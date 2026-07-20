@@ -1,0 +1,17 @@
+pose_model:
+  weights: models/yolov8n-pose.pt
+  confidence_threshold: 0.5
+
+video:
+  target_fps: 30 # resample input video to this fps before processing
+  max_frame_dim: 1280 # downscale longest side to this before inference
+
+phase_detection:
+  contact_frame_velocity_window: 5 # frames used to detect ankle-speed spike
+  smoothing_window: 7 # Savitzky-Golay window for keypoint smoothing
+  smoothing_polyorder: 2
+
+output:
+  processed_dir: data/processed
+  annotated_video: true
+  report_format: markdown
