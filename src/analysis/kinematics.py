@@ -17,8 +17,10 @@ def joint_angle(keypoints: np.ndarray, a: str, b: str, c: str) -> float:
     p_a, p_b, p_c = _pt(keypoints, a), _pt(keypoints, b), _pt(keypoints, c)
     v1 = p_a - p_b
     v2 = p_c - p_b
-    cos_angle = np.dot(v1, v2) / (np.linalg.norm(v1) * np.linalg.norm(v2) + 1e-8)
-    cos_angle = np.clip(cos_angle, -1.0, 1.0)
+    norm_product = np.linalg.norm(v1) * np.linalg.norm(v2)
+    if norm_product < 1e-8:
+        return 0.0
+    cos_angle = np.clip(np.dot(v1, v2) / norm_product, -1.0, 1.0)
     return float(np.degrees(np.arccos(cos_angle)))
 
 
