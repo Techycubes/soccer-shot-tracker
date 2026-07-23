@@ -1,7 +1,9 @@
 """YOLOv8-Pose wrapper: turns video frames into per-frame keypoints."""
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import numpy as np
 
@@ -29,6 +31,51 @@ class PoseSequence:
     def as_array(self) -> np.ndarray:
         """Return shape (n_frames, 17, 3)."""
         return np.stack([f.keypoints for f in self.frames], axis=0)
+
+    def to_dict(self) -> dict:
+        """Plain-Python representation suitable for json.dump.
+
+        Frames with no detection are simply absent (gaps), so `frame_index`
+        is the source-of-truth for temporal position rather than list order.
+        """
+        return {
+            "frames": [
+                {
+                    "frame_index": f.frame_index,
+                    "timestamp_s": f.timestamp_s,
+                    "confidence": f.confidence,
+                    "keypoints": f.keypoints.tolist(),
+                }
+                for f in self.frames
+            ]
+        }
+
+    def save_json(self, path: str | Path) -> None:
+        """Cache keypoints to `data/processed/<clip>.json` so downstream
+        milestones don't have to re-run YOLO."""
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "w") as fh:
+            json.dump(self.to_dict(), fh)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "PoseSequence":
+        sequence = cls()
+        for frame in data["frames"]:
+            sequence.frames.append(
+                PoseFrame(
+                    frame_index=frame["frame_index"],
+                    timestamp_s=frame["timestamp_s"],
+                    keypoints=np.array(frame["keypoints"], dtype=float),
+                    confidence=frame.get("confidence", 0.0),
+                )
+            )
+        return sequence
+
+    @classmethod
+    def from_json(cls, path: str | Path) -> "PoseSequence":
+        with open(Path(path)) as fh:
+            return cls.from_dict(json.load(fh))
 
 
 class PoseDetector:

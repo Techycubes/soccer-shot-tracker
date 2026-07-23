@@ -14,7 +14,11 @@ See [PLAN.md](PLAN.md) for the full design and milestone roadmap.
 
 ## Status
 
-Early scaffold — no working pipeline yet. See PLAN.md milestone M0/M1.
+M1 complete: the pose pipeline runs end to end. `analyze` loads an mp4, runs
+YOLOv8-Pose per frame, caches keypoints to `data/processed/<clip>.json`, and
+writes a debug skeleton-overlay video to `data/processed/<clip>_annotated.mp4`.
+Kinematics/phase segmentation (M2) and the feedback engine (M3) are next. See
+[PLAN.md](PLAN.md) for the roadmap.
 
 ## Project Layout
 
